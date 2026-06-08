@@ -1,50 +1,93 @@
 # AntAlgorithm
 
-"Рассмотреть возможность применения «негативного» феромона. У целевой
-функции остается только параметр длины пути. Параметр, связанный с
-противодействие заносит другой феромон. Этот феромон уменьшает
-вероятности перехода по дугам, у которых значение большое. По моему должна
-возникнуть проблема нормировки, могу рассказать отдель."
+Ant Colony Optimization (ACO) with dual pheromone system (positive + negative) for shortest path finding on a grid graph.
 
-По программе :
+## How it works
 
-1) С начала вводятся значения:
-   
-Ширина сетки, Шаг сетки, Стартовый и Финишный Города, а так же количество городов противодействий и их номера
+- Cities are placed on a grid (3x3 to 5x5) with connections to orthogonal neighbors.
+- A colony of M=25 ants searches for the shortest path from a start city to a finish city.
+- Positive pheromone is deposited on edges used by successful ants, attracting future ants.
+- Negative pheromone is placed on edges connected to user-specified counteraction cities, reducing their selection probability.
+- Both pheromone types evaporate over time (RHO=0.5).
+- The best path found is printed at the end.
 
------------------------- Пример -------------------------
+## Features
 
-Введите Ширину сетки [3, 5] : 5
+- Grid-based graph with configurable width (3-5), height (3-5), and step (edge weight).
+- Manhattan distance used as heuristic (closeness = Q / distance).
+- Probabilistic transition rule: effective pheromone = max(0, positive - negative).
+- 25 independent ants per iteration (each with its own path state).
+- RAII-based memory management (no leaks).
+- Console and file output (Proj.txt).
 
-Введите Высоту сетки [3, 5] : 5
+## Build
 
-Введите Шаг сетки : 2
+Requires C++17 compiler. No external dependencies.
 
-Введите начальный город от 1 до 25 : 4
+```
+mkdir build && cd build
+cmake ..
+cmake --build .
+./AntAlgorithm.exe
+```
 
-Введите конечный город от 1 до 25, исключая 4 : 24
+Or directly with g++:
 
-Введите количество городов противодействий от 1 до 9 : 2
+```
+g++ -std=c++17 -I include src/*.cpp -o AntAlgorithm.exe
+```
 
-Введите НОМЕРА < 2 > городов противодействий, исключая СТАРТОВЫЙ и КОНЕЧНЫЙ город :
+## Input
 
+The program prompts for:
 
-№1 = 16
+1. Grid width (3-5) and height (3-5)
+2. Grid step (edge weight, integer >= 1)
+3. Start city number (1-based)
+4. Finish city number (1-based, different from start)
+5. Number of counteraction cities
+6. City numbers for each counteraction city (excludes start and finish)
 
-№2 = 18
+## Output
 
-----------------------------------------------------------
+- Console output: grid map, iteration progress, current paths with distances, final result with path visualization.
+- File output: written to Proj.txt in the same directory, contains all console output.
 
-2) После чего, программа выводит карту дорог, а после чего начинает проводить итерации по поиску маршрута,
-если "муравей" дошел из стартового города в финишный, то такой путь выводится, с указанием номера
-"муравья" и номера итерации :
+## Example
 
------------------------------ Пример -----------------------------
+```
+Default Parameters:
+Total Ants (M)                  25
+Alpha (pheromone weight)        1
+Beta (heuristic weight)         4
+Colony Lifetime (T_MAX)         20
+Evaporation Rate (RHO)          0.5
+Negative Pheromone (VNP)        0.1
 
-Номер Итерации < t > 0 Номер Муравья < k > 0
+Enter Grid Width [3, 5] : 5
+Enter Grid Height [3, 5] : 5
+Enter Grid Step : 2
+Enter start city from 1 to 25 : 4
+Enter finish city from 1 to 25, excluding 4 : 24
+Enter number of counteraction cities from 1 to 9 : 2
+Enter NUMBERS of < 2 > counteraction cities, excluding START and FINISH city :
+ #1  = 16
+ #2  = 18
 
-|текущий путь|
+RESULT
+Path length: 24
+Path: |4| -> |3| -> |8| -> |7| -> |12| -> |13| -> |14| -> |9| -> |10| -> |15| -> |20| -> |19| -> |24|
+```
 
-|4| -> |3| -> |8| -> |7| -> |12| -> |13| -> |14| -> |9| -> |10| -> |15| -> |20| -> |19| -> |24|
+## Parameters (Config.h)
 
-|длина текущего пути| 24
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| MATR_SIZE | 25      | Max cities (5x5) |
+| ALPHA     | 1.0     | Pheromone importance |
+| BETTA     | 4.0     | Heuristic importance |
+| T_MAX     | 20      | Iterations count |
+| Q         | 1.0     | Constant for closeness |
+| RHO       | 0.5     | Evaporation coefficient |
+| VNP       | 0.1     | Negative pheromone value |
+| M         | 25      | Ants per iteration |
